@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAEMéx - Reflexionando sobre el Trabajo Colaborativo</title>
+    <style>
+        /* --- PALETA DE COLORES INSTITUCIONAL UAEMÉX (VERDE Y ORO) --- */
+        :root {
+            --uaemex-verde: #004a2f;        /* Verde Institucional UAEMéx */
+            --uaemex-oro: #d4af37;          /* Oro Institucional UAEMéx */
+            --uaemex-oro-hover: #b89528;    /* Oro variante para botones activos */
+            --bg-main: #0a1410;             /* Fondo oscuro con matiz verde */
+            --bg-card: #12241c;             /* Tarjetas con matiz institucional */
+            --text-main: #f4f6f5;           /* Texto claro legible */
+            --text-muted: #a3b3ac;          /* Texto secundario suave */
+            --border: #1e3d30;              /* Bordes integrados a la paleta */
+            --error: #ef4444;               /* Alertas de error estándar */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .game-container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--bg-card);
+            border: 2px solid var(--uaemex-oro);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+            position: relative;
+        }
+
+        /* --- CONTROL DE PANTALLAS --- */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- INTERFAZ INSTITUCIONAL --- */
+        .uaemex-header-tag {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--uaemex-oro);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 15px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #fff, var(--uaemex-oro));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.welcome-text {
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--uaemex-oro);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-main);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--uaemex-oro);
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            padding: 12px;
+            background: var(--bg-main);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            resize: none;
+            margin-bottom: 8px;
+            transition: border-color 0.3s;
+            line-height: 1.4;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--uaemex-oro);
+        }
+
+        /* --- BOTONES ESTILO UAEMÉX --- */
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--uaemex-oro);
+            color: var(--bg-main);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn:hover {
+            background-color: var(--uaemex-oro-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background-color: var(--border);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* --- COMPONENTES DE PROGRESO --- */
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            background: var(--bg-main);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--uaemex-verde), var(--uaemex-oro));
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .dilemma-card {
+            background: var(--bg-main);
+            border-left: 4px solid var(--uaemex-oro);
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dilemma-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--uaemex-oro);
+            font-size: 1.1rem;
+        }
+
+        .dilemma-desc {
+            font-style: italic;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--uaemex-oro);
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+
+        .char-counter {
+            color: var(--text-muted);
+        }
+
+        .char-counter.valid {
+            color: var(--uaemex-oro);
+            font-weight: bold;
+        }
+
+        /* --- FEEDBACK TOAST --- */
+        .feedback-toast {
+            background: var(--uaemex-verde);
+            border: 1px solid var(--uaemex-oro);
+            color: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* --- RESULTADOS --- */
+        .results-header {
+            background: var(--bg-main);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .results-header p {
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .results-header p span {
+            font-weight: bold;
+            color: var(--uaemex-oro);
+        }
+
+        .badge-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--uaemex-verde), var(--bg-main));
+            border: 2px dashed var(--uaemex-oro);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .badge-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .badge-title {
+            color: var(--uaemex-oro);
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- TABLA INSTITUCIONAL --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+            background: var(--bg-main);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--border);
+            color: var(--uaemex-oro);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        td.col-dilemma {
+            width: 35%;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        td.col-response {
+            width: 65%;
+            color: var(--text-muted);
+            white-space: pre-wrap;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        #exportCanvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <!-- ================= PANTALLA DE INICIO ================= -->
+        <div id="screen-start" class="screen active">
+            <div class="uaemex-header-tag">UAEMéx</div>
+            <h1>Reflexionando sobre el Trabajo Colaborativo</h1>
+            <p class="welcome-text">Analiza cada situación y responde honestamente qué harías o cómo actuarías. Al finalizar obtendrás un resumen de tus respuestas.</p>
+            
+            <div class="form-group">
+                <label for="student-name">Nombre completo:</label>
+                <input type="text" id="student-name" autocomplete="off" placeholder="Nombre completo del alumno">
+            </div>
+
+            <div class="form-group">
+                <label for="student-account">Número de cuenta:</label>
+                <input type="text" id="student-account" autocomplete="off" placeholder="Número de cuenta institucional (7 dígitos)">
+            </div>
+
+            <button id="btn-start" class="btn" disabled>Iniciar actividad</button>
+        </div>
+
+        <!-- ================= PANTALLA DE JUEGO ================= -->
+        <div id="screen-game" class="screen">
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span id="progress-step-text">Dilema 1 de 5</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progress-bar-fill" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <div id="game-feedback" class="feedback-toast"></div>
+
+            <div id="dilemma-wrapper">
+                <div class="dilemma-card">
+                    <div id="dilemma-title" class="dilemma-title">Dilema 1</div>
+                    <div id="dilemma-desc" class="dilemma-desc">Cargando...</div>
+                </div>
+                <div class="question-text">Pregunta:</div>
+                <div id="dilemma-question" style="margin-bottom: 15px; line-height: 1.4;">Cargando...</div>
+            </div>
+
+            <textarea id="dilemma-response" placeholder="Escribe tu reflexión aquí... (Mínimo 30 caracteres)"></textarea>
+            
+            <div class="meta-info">
+                <span id="char-counter" class="char-counter">0 / 30 caracteres</span>
+                <span style="color: var(--text-muted); font-size: 0.8rem;">El progreso se almacena localmente</span>
+            </div>
+
+            <button id="btn-next" class="btn" disabled>Siguiente dilema</button>
+        </div>
+
+        <!-- ================= PANTALLA FINAL ================= -->
+        <div id="screen-end" class="screen">
+            <div class="uaemex-header-tag">UAEMéx - Actividad Concluida</div>
+            <h1>Resultados de la Evaluación</h1>
+            <p class="welcome-text" style="margin-bottom: 15px;">¡Excelente trabajo! Tus respuestas demuestran un análisis crítico del entorno académico colaborativo.</p>
+            
+            <div class="badge-container">
+                <div class="badge-icon">💚🐝</div>
+                <div class="badge-title">Reflexionador del Trabajo Colaborativo</div>
+            </div>
+
+            <h3 style="margin-bottom: 10px; font-size: 1.1rem; color: var(--uaemex-oro);">Resumen de Reflexión sobre Trabajo Colaborativo</h3>
+            
+            <div class="results-header">
+                <p>Nombre del estudiante: <span id="res-name"></span></p>
+                <p>Número de cuenta: <span id="res-account"></span></p>
+                <p>Fecha de emisión: <span id="res-date"></span></p>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dilema</th>
+                            <th>Respuesta del estudiante</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-table-body">
+                    </tbody>
+                </table>
+            </div>
+
+            <button id="btn-download" class="btn" style="background-color: var(--uaemex-verde); color: #fff; border: 1px solid var(--uaemex-oro); box-shadow: 0 4px 10px rgba(0, 74, 47, 0.3);">Descargar evidencia</button>
+        </div>
+
+    </div>
+
+    <canvas id="exportCanvas"></canvas>
+
+    <script>
+        // --- DATA DE DILEMAS ---
+        const dilemas = [
+            {
+                id: 1,
+                title: "Dilema 1: El integrante ausente",
+                desc: "Tu equipo tiene un grupo de WhatsApp para organizar un proyecto. Uno de los integrantes nunca responde los mensajes y después argumenta que no sabía lo que debía hacer.",
+                question: "¿Qué acciones tomarías como integrante del equipo para resolver esta situación?"
+            },
+            {
+                id: 2,
+                title: "Dilema 2: Distribución desigual",
+                desc: "Dos compañeros realizan todo el trabajo mientras otros integrantes apenas participan, pero todos recibirán la misma calificación.",
+                question: "¿Cómo debería actuar el equipo?"
+            },
+            {
+                id: 3,
+                title: "Dilema 3: Entrega de última hora",
+                desc: "Un integrante entrega su parte del trabajo el mismo día de la exposición y con varios errores.",
+                question: "¿Cómo reaccionarías y qué propondrías para evitar que vuelva a ocurrir?"
+            },
+            {
+                id: 4,
+                title: "Dilema 4: La barrera de la intransigencia",
+                desc: "Durante una reunión de trabajo, un compañero rechaza todas las ideas sin escuchar las opiniones de los demás.",
+                question: "¿Qué harías para mejorar la comunicación y el respeto dentro del equipo?"
+            },
+            {
+                id: 5,
+                title: "Dilema 5: Conflicto de enfoques",
+                desc: "El equipo tiene opiniones diferentes sobre cómo realizar una actividad y comienzan los conflictos.",
+                question: "¿Cómo podrían llegar a acuerdos y tomar decisiones colectivas?"
+            }
+        ];
+
+        const motivaciones = [
+            "¡Gran inicio! La comunicación asertiva define a los universitarios.",
+            "¡Excelente reflexión! Buscar la equidad fortalece los resultados del equipo.",
+            "¡Muy bien pensado! La anticipación previene fallas colectivas.",
+            "¡Excelente enfoque! El respeto mutuo abre canales de diálogo constructivos."
+        ];
+
+        let currentIdx = 0;
+        let userData = { name: "", account: "", responses: {} };
+
+        // --- AUDIO SINTETIZADO ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, "sine", 0.15);
+            setTimeout(() => playTone(659.25, "sine", 0.2), 100);
+        }
+
+        function playNextSound() {
+            playTone(587.33, "triangle", 0.1);
+            setTimeout(() => playTone(783.99, "triangle", 0.15), 80);
+        }
+
+        // --- LOCAL STORAGE ---
+        function saveToStorage() {
+            localStorage.setItem('uaemex_colaborativo_data', JSON.stringify(userData));
+        }
+
+        function loadFromStorage() {
+            const stored = localStorage.getItem('uaemex_colaborativo_data');
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (parsed && typeof parsed === 'object') userData = { ...userData, ...parsed };
+                } catch (e) {}
+            }
+        }
+
+        // --- DOM ELEMENTS ---
+        const screenStart = document.getElementById('screen-start');
+        const screenGame = document.getElementById('screen-game');
+        const screenEnd = document.getElementById('screen-end');
+        const inputName = document.getElementById('student-name');
+        const inputAccount = document.getElementById('student-account');
+        const btnStart = document.getElementById('btn-start');
+        const progressStepText = document.getElementById('progress-step-text');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+        const gameFeedback = document.getElementById('game-feedback');
+        const dilemmaTitle = document.getElementById('dilemma-title');
+        const dilemmaDesc = document.getElementById('dilemma-desc');
+        const dilemmaQuestion = document.getElementById('dilemma-question');
+        const dilemmaResponse = document.getElementById('dilemma-response');
+        const charCounter = document.getElementById('char-counter');
+        const btnNext = document.getElementById('btn-next');
+        const resName = document.getElementById('res-name');
+        const resAccount = document.getElementById('res-account');
+        const resDate = document.getElementById('res-date');
+        const resultsTableBody = document.getElementById('results-table-body');
+        const btnDownload = document.getElementById('btn-download');
+
+        function checkStartForm() {
+            if (inputName.value.trim().length > 0 && inputAccount.value.trim().length > 0) {
+                btnStart.disabled = false;
+            } else {
+                btnStart.disabled = true;
+            }
+        }
+
+        inputName.addEventListener('input', checkStartForm);
+        inputAccount.addEventListener('input', checkStartForm);
+
+        btnStart.addEventListener('click', () => {
+            userData.name = inputName.value.trim();
+            userData.account = inputAccount.value.trim();
+            saveToStorage();
+            
+            playSuccessSound();
+            screenStart.classList.remove('active');
+            screenGame.classList.add('active');
+            
+            let resumeIndex = 0;
+            for (let i = 0; i < dilemas.length; i++) {
+                if (userData.responses[dilemas[i].id] && userData.responses[dilemas[i].id].length >= 30) {
+                    resumeIndex = i + 1;
+                } else {
+                    break;
+                }
+            }
+            if (resumeIndex >= dilemas.length) {
+                showFinalScreen();
+            } else {
+                currentIdx = resumeIndex;
+                loadDilemma(currentIdx);
+            }
+        });
+
+        function loadDilemma(index) {
+            const data = dilemas[index];
+            dilemmaTitle.textContent = data.title;
+            dilemmaDesc.textContent = data.desc;
+            dilemmaQuestion.textContent = data.question;
+            
+            const savedAns = userData.responses[data.id] || "";
+            dilemmaResponse.value = savedAns;
+            
+            updateTextareaUI(savedAns);
+            updateProgressBar();
+            gameFeedback.style.display = 'none';
+        }
+
+        function updateTextareaUI(text) {
+            const len = text.length;
+            charCounter.textContent = `${len} / 30 caracteres`;
+            if (len >= 30) {
+                charCounter.classList.add('valid');
+                btnNext.disabled = false;
+            } else {
+                charCounter.classList.remove('valid');
+                btnNext.disabled = true;
+            }
+        }
+
+        dilemmaResponse.addEventListener('input', (e) => {
+            const val = e.target.value;
+            userData.responses[dilemas[currentIdx].id] = val;
+            saveToStorage();
+            updateTextareaUI(val);
+        });
+
+        function updateProgressBar() {
+            const total = dilemas.length;
+            progressStepText.textContent = `Dilema ${currentIdx + 1} de ${total}`;
+            const percentage = Math.round((currentIdx / total) * 100);
+            progressPercent.textContent = `${percentage}%`;
+            progressBarFill.style.width = `${percentage}%`;
+        }
+
+        btnNext.addEventListener('click', () => {
+            playNextSound();
+            if (currentIdx < dilemas.length - 1) {
+                gameFeedback.textContent = motivaciones[currentIdx] || "¡Sigue adelante, Patria y Ciencia!";
+                gameFeedback.style.display = 'block';
+                btnNext.disabled = true;
+
+                setTimeout(() => {
+                    currentIdx++;
+                    loadDilemma(currentIdx);
+                }, 1800);
+            } else {
+                progressPercent.textContent = "100%";
+                progressBarFill.style.width = "100%";
+                setTimeout(showFinalScreen, 500);
+            }
+        });
+
+        function showFinalScreen() {
+            screenGame.classList.remove('active');
+            screenEnd.classList.add('active');
+            playSuccessSound();
+
+            resName.textContent = userData.name;
+            resAccount.textContent = userData.account;
+            resDate.textContent = new Date().toLocaleDateString('es-MX', { 
+                year: 'numeric', month: 'long', day: 'numeric' 
+            });
+
+            resultsTableBody.innerHTML = "";
+            dilemas.forEach(d => {
+                const tr = document.createElement('tr');
+                const tdD = document.createElement('td');
+                tdD.className = "col-dilemma";
+                tdD.textContent = d.title;
+                const tdR = document.createElement('td');
+                tdR.className = "col-response";
+                tdR.textContent = userData.responses[d.id] || "";
+                tr.appendChild(tdD);
+                tr.appendChild(tdR);
+                resultsTableBody.appendChild(tr);
+            });
+        }
+
+        // --- EXPORTACIÓN A IMAGEN FORMATO INSTITUTIONAL ---
+        btnDownload.addEventListener('click', () => {
+            const canvas = document.getElementById('exportCanvas');
+            const ctx = canvas.getContext('2d');
+            const canvasWidth = 900;
+            
+            function wrapText(context, text, x, startY, maxWidth, lineHeight) {
+                const words = text.split(' ');
+                let line = '';
+                let y = startY;
+                for (let n = 0; n < words.length; n++) {
+                    let testLine = line + words[n] + ' ';
+                    if (context.measureText(testLine).width > maxWidth && n > 0) {
+                        context.fillText(line, x, y);
+                        line = words[n] + ' ';
+                        y += lineHeight;
+                    } else { line = testLine; }
+                }
+                context.fillText(line, x, y);
+                return y + lineHeight;
+            }
+
+            ctx.font = "15px Arial";
+            let computedHeight = 340; 
+            dilemas.forEach(d => {
+                computedHeight += 40;
+                const txt = userData.responses[d.id] || "";
+                const words = txt.split(' ');
+                let line = '';
+                let linesCount = 1;
+                words.forEach(w => {
+                    let testLine = line + w + ' ';
+                    if (ctx.measureText(testLine).width > 800) { linesCount++; line = w + ' '; }
+                    else { line = testLine; }
+                });
+                computedHeight += (linesCount * 22) + 25;
+            });
+
+            canvas.width = canvasWidth;
+            canvas.height = computedHeight;
+
+            // Fondo Verde Institucional de Fondo Base
+            ctx.fillStyle = "#0a1410";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Franja superior de Oro
+            ctx.fillStyle = "#d4af37";
+            ctx.fillRect(0, 0, canvas.width, 15);
+
+            let currentY = 50;
+            ctx.fillStyle = "#d4af37";
+            ctx.font = "bold 13px Arial";
+            ctx.fillText("UNIVERSIDAD AUTÓNOMA DEL ESTADO DE MÉXICO", 50, currentY);
+            
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 22px Arial";
+            ctx.fillText("EVIDENCIA DE APRENDIZAJE: TRABAJO COLABORATIVO", 50, currentY += 30);
+            
+            ctx.strokeStyle = "#1e3d30";
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(50, currentY += 15); ctx.lineTo(850, currentY); ctx.stroke();
+
+            // Recuadro del Alumno
+            currentY += 25;
+            ctx.fillStyle = "#12241c";
+            ctx.fillRect(50, currentY, 800, 95);
+            ctx.strokeStyle = "#d4af37";
+            ctx.strokeRect(50, currentY, 800, 95);
+
+            ctx.fillStyle = "#f4f6f5";
+            ctx.font = "15px Arial";
+            ctx.fillText(`Estudiante: ${userData.name}`, 70, currentY + 28);
+            ctx.fillText(`Número de Cuenta: ${userData.account}`, 70, currentY + 53);
+            ctx.fillText(`Fecha de Registro: ${resDate.textContent}`, 70, currentY + 78);
+            
+            ctx.fillStyle = "#d4af37";
+            ctx.font = "bold 13px Arial";
+            ctx.fillText("LOGRO OBTENIDO: REFLEXIONADOR DEL TRABAJO COLABORATIVO ✔", 430, currentY + 53);
+
+            currentY += 130;
+
+            // Tabla/Bloques del Cuestionario
+            dilemas.forEach(d => {
+                ctx.fillStyle = "#004a2f"; // Fondo de cabeceras de dilema (Verde UAEM)
+                ctx.fillRect(50, currentY, 800, 32);
+                ctx.strokeStyle = "#d4af37";
+                ctx.strokeRect(50, currentY, 800, 32);
+                
+                ctx.fillStyle = "#d4af37"; // Título en Oro
+                ctx.font = "bold 13px Arial";
+                ctx.fillText(d.title.toUpperCase(), 65, currentY + 20);
+                currentY += 45;
+
+                ctx.fillStyle = "#a3b3ac";
+                ctx.font = "14px Arial";
+                const textToPrint = userData.responses[d.id] || "Sin respuesta.";
+                currentY = wrapText(ctx, textToPrint, 65, currentY, 760, 22);
+                currentY += 20;
+            });
+
+            ctx.fillStyle = "#1e3d30";
+            ctx.font = "11px Arial";
+            ctx.fillText("Documento generado de forma automatizada por el simulador interactivo de orientación académica UAEMéx.", 50, canvas.height - 25);
+
+            // Descarga
+            const dataURL = canvas.toDataURL('image/png');
+            const downloadAnchor = document.createElement('a');
+            const cleanName = userData.name.replace(/[^a-zA-Z0-9]/g, "_");
+            downloadAnchor.download = `TrabajoColaborativo_${cleanName}.png`;
+            downloadAnchor.href = dataURL;
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            document.body.removeChild(downloadAnchor);
+        });
+
+        window.addEventListener('load', () => {
+            loadFromStorage();
+            if (userData.name) inputName.value = userData.name;
+            if (userData.account) inputAccount.value = userData.account;
+            checkStartForm();
+        });
+    </script>
+</body>
+</html>
